@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the paper below."
+title: "StegoGuard-LM"
+abstract: "Code and frozen artifacts for StegoGuard-LM, a controlled framework for evaluating end-to-end protection against covert channels in LLM outputs."
+type: software
+authors:
+  - given-names: Martha
+    family-names: Dimgba
+  - given-names: George
+    family-names: Williams
+version: 0.1.0
+repository-code: "https://github.com/sourcesync/stegoguard_llm"
+url: "https://arxiv.org/abs/2611.28152"
+keywords:
+  - steganography
+  - covert channels
+  - large language models
+  - LLM security
+preferred-citation:
+  type: article
+  title: "StegoGuard-LM: Evaluating End-to-End Protection Against LLM Covert Channels"
+  authors:
+    - given-names: Martha
+      family-names: Dimgba
+    - given-names: George
+      family-names: Williams
+  year: 2026
+  month: 11
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2611.28152"
+      description: "arXiv identifier"
+  doi: "10.48550/arXiv.2611.28152"
+  url: "https://arxiv.org/abs/2611.28152"

@@ -1,10 +1,10 @@
 # StegoGuard-LM
 
-Code and frozen artifacts for **StegoGuard-LM: Evaluating End-to-End Protection Against LLM Covert Channels**.
+[![arXiv](https://img.shields.io/badge/arXiv-2611.28152-b31b1b.svg)](https://arxiv.org/abs/2611.28152)
+
+Code and frozen artifacts for **[StegoGuard-LM: Evaluating End-to-End Protection Against LLM Covert Channels](https://arxiv.org/abs/2611.28152)** (Martha Dimgba and George Williams, arXiv:2611.28152, 2026).
 
 StegoGuard-LM is a controlled framework for evaluating defenses against hidden messages in language-model outputs. It follows each response through attack construction, detection, intervention (sanitization or rewriting), and payload recovery, and measures what the same defense does to clean responses. It covers token-rank and synonym-slot channels, a Unicode concealment control, static and detector-gated mitigation, and a four-round adaptive replay in which an attacker switches strategies or channels based on recovery feedback.
-
-> **Anonymity.** The paper is under anonymous review. Before sharing this repository with reviewers, publish it through an anonymizing service and check that commit metadata, file contents, and paths identify no author (see [Release checklist](#release-checklist)).
 
 ## Repository layout
 
@@ -160,11 +160,25 @@ Consistent with the paper's ethics statement, this repository contains the evalu
 - [ ] Pin package versions and model revisions (Environment).
 - [ ] Choose and add a `LICENSE`.
 - [ ] Publish the data bundle and fill in `data/README.md`.
-- [ ] For review: anonymize. `outputs/pilot_v0/manifests/step7_final_hashes.txt` records absolute local paths containing a user name; it is a frozen artifact, so redact it only in the anonymized copy.
 - [ ] Decide whether `data/topics/conflict_templates.csv` and the conflict-prompt code path belong in the release (they are not used by the reported experiments).
 - [ ] Decide whether `docs/review_notes.md` stays in the public release (internal working notes).
-- [ ] Add `CITATION.cff` after the review period.
+- [x] Add `CITATION.cff`.
 
 ## Citation
 
-Anonymous ACL submission. Citation details will be added after review.
+If you use this code or the frozen results, please cite the paper:
+
+```bibtex
+@misc{dimgba2026stegoguard,
+  title         = {{StegoGuard-LM}: Evaluating End-to-End Protection Against {LLM} Covert Channels},
+  author        = {Dimgba, Martha and Williams, George},
+  year          = {2026},
+  eprint        = {2611.28152},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CR},
+  doi           = {10.48550/arXiv.2611.28152},
+  url           = {https://arxiv.org/abs/2611.28152}
+}
+```
+
+GitHub's "Cite this repository" button reads the same details from [`CITATION.cff`](CITATION.cff).
