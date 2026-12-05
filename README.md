@@ -68,9 +68,9 @@ Each step consumes frozen outputs from the step before it. Stage-by-stage comman
 
 ### Reproducing in Colab
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sourcesync/stegoguard_llm/blob/main/notebooks/reproduce_results.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sourcesync/stegoguard_llm/blob/main/notebooks/reproduce_stegoguard_lm_paper_results.ipynb)
 
-[`notebooks/reproduce_results.ipynb`](notebooks/reproduce_results.ipynb) reruns the pipeline and compares its outputs with the frozen results. It runs every script in a separate working copy of the repository and checks at the end that no file under `outputs/` changed. In `analysis` mode it reruns the model-free Step 11–12 analyses from the data bundle on a CPU, in under a minute. In `full` mode it regenerates everything from Step 1 on a GPU, which takes many hours. A full rerun will not reproduce the frozen text byte for byte, so the notebook reports where the run diverges from the frozen protocol's counts.
+[`notebooks/reproduce_stegoguard_lm_paper_results.ipynb`](notebooks/reproduce_stegoguard_lm_paper_results.ipynb) reruns the pipeline and compares its outputs with the frozen results. It runs every script in a separate working copy of the repository and checks at the end that no file under `outputs/` changed. In `analysis` mode it reruns the model-free Step 11–12 analyses from the data bundle on a CPU, in under a minute. In `full` mode it regenerates everything from Step 1 on a GPU, which takes many hours. A full rerun will not reproduce the frozen text byte for byte, so the notebook reports where the run diverges from the frozen protocol's counts.
 
 ## Frozen artifacts and verification
 
