@@ -158,11 +158,15 @@ Consistent with the paper's ethics statement, this repository contains the evalu
 ## Release checklist
 
 - [ ] Pin package versions and model revisions (Environment).
-- [ ] Choose and add a `LICENSE`.
+- [x] Choose and add a `LICENSE`.
 - [ ] Publish the data bundle and fill in `data/README.md`.
 - [ ] Decide whether `data/topics/conflict_templates.csv` and the conflict-prompt code path belong in the release (they are not used by the reported experiments).
 - [ ] Decide whether `docs/review_notes.md` stays in the public release (internal working notes).
 - [x] Add `CITATION.cff`.
+
+## License
+
+The code (`src/`, `scripts/`, `tests/`, `explorer/`, `app/`) is released under the [MIT License](LICENSE). The data, frozen results, and figures (`data/`, `outputs/`, `docs/figures/`) are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The model outputs in `outputs/` were generated with Qwen2.5, Mistral, and Gemma 2 models, which may also be subject to those models' own license terms.
 
 ## Citation
 

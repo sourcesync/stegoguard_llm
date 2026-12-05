@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Controlled evaluation of end-to-end protection against covert channels in LLM outputs"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
 authors = [
     { name = "Martha Dimgba" },
     { name = "George Williams" },

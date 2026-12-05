@@ -9,6 +9,7 @@ authors:
   - given-names: George
     family-names: Williams
 version: 0.1.0
+license: MIT
 repository-code: "https://github.com/sourcesync/stegoguard_llm"
 url: "https://arxiv.org/abs/2611.28152"
 keywords:
