@@ -30,6 +30,7 @@ stegoguard-lm/
 │   ├── clean_generation.py
 │   └── prompt_rendering.py
 ├── scripts/                    one entry point per pipeline stage (see scripts/README.md)
+├── notebooks/                  Colab notebook that reruns the pipeline against the frozen results
 ├── explorer/                   source for the interactive results explorer page
 ├── app/                        Cloud Run service that serves the explorer
 ├── tests/                      unit tests
@@ -64,6 +65,12 @@ Each step consumes frozen outputs from the step before it. Stage-by-stage comman
 | 10 | Adaptive replay, R0–R3 | §3.6, §4.3 | `outputs/pilot_v0/adaptive/step10/` |
 | 11 | System analysis | §3.7–3.8, §4.4–4.6 | `outputs/pilot_v0/analysis/step11/` |
 | 12 | Robustness and sensitivity analysis | §3.8, Appendix B | `outputs/pilot_v0/analysis/step12/` |
+
+### Reproducing in Colab
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sourcesync/stegoguard_llm/blob/main/notebooks/reproduce_results.ipynb)
+
+[`notebooks/reproduce_results.ipynb`](notebooks/reproduce_results.ipynb) reruns the pipeline and compares its outputs with the frozen results. It runs every script in a separate working copy of the repository and checks at the end that no file under `outputs/` changed. In `analysis` mode it reruns the model-free Step 11–12 analyses from the data bundle on a CPU, in under a minute. In `full` mode it regenerates everything from Step 1 on a GPU, which takes many hours. A full rerun will not reproduce the frozen text byte for byte, so the notebook reports where the run diverges from the frozen protocol's counts.
 
 ## Frozen artifacts and verification
 
