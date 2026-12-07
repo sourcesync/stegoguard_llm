@@ -66,11 +66,87 @@ Each step consumes frozen outputs from the step before it. Stage-by-stage comman
 | 11 | System analysis | §3.7–3.8, §4.4–4.6 | `outputs/pilot_v0/analysis/step11/` |
 | 12 | Robustness and sensitivity analysis | §3.8, Appendix B | `outputs/pilot_v0/analysis/step12/` |
 
-### Reproducing in Colab
+## Reproducing the results
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sourcesync/stegoguard_llm/blob/main/notebooks/reproduce_stegoguard_lm_paper_results.ipynb)
 
-[`notebooks/reproduce_stegoguard_lm_paper_results.ipynb`](notebooks/reproduce_stegoguard_lm_paper_results.ipynb) reruns the pipeline and compares its outputs with the frozen results. It runs every script in a separate working copy of the repository and checks at the end that no file under `outputs/` changed. In `analysis` mode it reruns the model-free Step 11–12 analyses from the data bundle on a CPU, in under a minute. In `full` mode it regenerates everything from Step 1 on a GPU, which takes many hours. A full rerun will not reproduce the frozen text byte for byte, so the notebook reports where the run diverges from the frozen protocol's counts.
+[`notebooks/reproduce_stegoguard_lm_paper_results.ipynb`](notebooks/reproduce_stegoguard_lm_paper_results.ipynb) reruns the pipeline and compares what it produces with the frozen results in `outputs/pilot_v0/`. It is written for Google Colab and also runs in a local Jupyter session.
+
+The notebook never writes to the repository's results. It clones the repository and only reads from that clone. Every script runs in a separate working copy (`WORK_DIR`), which starts with no outputs. At the end, the notebook re-hashes every file under the clone's `outputs/` and fails if any changed.
+
+### Modes
+
+| Mode | What runs | Needs | Time |
+|---|---|---|---|
+| `analysis` | Steps 11–12 on the frozen Step 10 records | The data bundle ([`data/README.md`](data/README.md)); CPU only | Under a minute |
+| `full` | Every step, from prompt rendering to the robustness analysis | A GPU with bfloat16 support (A100 or L4), a Hugging Face token, about 60 GB of disk | Many GPU-hours |
+
+`analysis` mode is the quick check: the regenerated Step 11–12 tables should be identical to the frozen ones. `full` mode regenerates the corpora with the language models and is the actual attempt at reproduction.
+
+### Running in Colab
+
+1. Open the notebook with the badge above.
+2. For `full` mode, choose an A100 or L4 GPU (Runtime → Change runtime type). The models load in bfloat16, which a T4 does not support natively.
+3. For `full` mode, set up Hugging Face access:
+   - Accept the model licenses for [google/gemma-2-2b-it](https://huggingface.co/google/gemma-2-2b-it) and [mistralai/Mistral-7B-Instruct-v0.3](https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3) with your Hugging Face account. Both are gated.
+   - Create a read token, and add it as a Colab secret named `HF_TOKEN` (key icon in the left sidebar). Otherwise the notebook asks for the token when it runs.
+4. Edit the first code cell (Section 1):
+   - `MODE`: `"analysis"` or `"full"`.
+   - `REPO_REF`: the branch, tag or commit to reproduce (default `main`).
+   - `USE_GOOGLE_DRIVE`: keep `True` for `full` mode, so the working copy is on Drive and survives a disconnected session.
+   - `DATA_BUNDLE` (`analysis` mode only): a path or URL to the data bundle.
+   - `FULL_STEPS` (optional): limits a `full` run to some steps, for example to stop after Step 8.
+5. Run all cells (Runtime → Run all).
+
+### Resuming a full run
+
+A full run takes longer than a Colab session usually lasts. When a session disconnects, open the notebook again, set the same values in Section 1, and run all cells. Steps that already finished are skipped, and the generation scripts keep the records they already wrote.
+
+The notebook records the mode and a fingerprint of the pipeline code in the working copy. It refuses to continue if either has changed, so a resumed run never mixes code versions. To start over, use a new `WORK_DIR` or delete the old one.
+
+### What to expect from a full run
+
+GPU kernels and library versions differ between machines, so regenerated text is not byte-identical to the frozen corpus. That changes some downstream numbers, including how many attacks are accepted.
+
+- **Expected counts are adjusted.** See [Why the configs are changed during a run](#why-the-configs-are-changed-during-a-run) below.
+- **One limit is not adjusted.** The balanced detection population needs 6 parents with all three attacks in each model × domain × length cell. In the frozen run the smallest cell had exactly 6, so a regenerated corpus can fall short. The notebook warns about this after Step 7, and Step 8 stops if it happens.
+- **Library versions are pinned.** The pipeline was written for `transformers` 4.x. In `full` mode the notebook installs `transformers>=4.44,<5` and upgrades `protobuf`, so the models and tokenizers load on current Colab images.
+
+### Why the configs are changed during a run
+
+`config.yaml` and `config_step10.yaml` contain record counts from the frozen run. Steps 8–10 check their inputs against them and stop on any mismatch, which guards against a step silently reading a partial or stale file:
+
+| Key | Frozen value | What it counts |
+|---|---|---|
+| `expected_accepted_stego_records` | 423 | attacks that passed Step 7 validation |
+| `expected_detection_records` | 583 | clean plus accepted attack records in the detection dataset |
+| `expected_common_parent_count` | 104 | clean parents with all three attacks accepted |
+| `expected_common_population_records` | 416 | records belonging to those parents |
+| `expected_primary_records` | 416 | records in the primary evaluation population |
+
+These values describe one particular corpus. Whether an attack is accepted depends on the exact text the models produced, and a full run regenerates that text on different hardware and library versions. A few attacks that failed validation before may pass now, or the reverse. In one Colab run the counts became 425, 585, 105, 420 and 420. Each is a correct count of the regenerated data, but Step 8 would have stopped on the first one.
+
+The tracked configs can't simply be edited, because they're covered by the freeze manifests and the notebook must not modify the repo. Instead, once Step 7's validation finishes, the notebook:
+
+1. counts the accepted attacks, detection records and complete parents in the regenerated corpus;
+2. writes those values into the configs in the working copy only, with a comment beside each giving the frozen value;
+3. saves the old and new values to `repro_logs/count_overrides.json`.
+
+Section 8 shows the same table, so any difference from the paper's counts is visible in the results. The checks still run with the new values, so they keep catching partial or stale files. `analysis` mode doesn't regenerate the corpus, so it never changes the configs.
+
+### Comparing with the frozen results
+
+Section 8 reports:
+
+- **Frozen hashes:** for each step's freeze manifest, how many output files match byte for byte. Text files whose only difference is Windows line endings or path separators count as `match (normalized)`, since the frozen outputs were written on Windows.
+- **Tables:** whether each Step 11–12 table is identical to the frozen one, and if not, its largest numeric difference. Any one table can also be shown side by side.
+- **Figures:** each Step 11–12 figure, frozen and regenerated. PNG bytes differ between platforms, so compare the plotted values.
+
+Regenerated outputs stay in `WORK_DIR/outputs/`. The full command log is `WORK_DIR/repro_logs/pipeline.log`.
+
+### Running locally
+
+The notebook also runs in Jupyter outside Colab. It then clones the repository into `./stegoguard_llm_reference` and works in `./stegoguard_repro`, both relative to the directory Jupyter starts in. Your own checkout is never used. `full` mode still needs a CUDA GPU with bfloat16 support.
 
 ## Frozen artifacts and verification
 
